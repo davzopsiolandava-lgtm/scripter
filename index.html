@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>DhafizAgent Real - Absolute Fix</title>
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --dark: #000000;
+            --panel: #111111;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background: var(--dark);
+            color: #fff;
+            font-family: 'Consolas', monospace;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER */
+        .header {
+            height: 60px;
+            background: var(--panel);
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            border-bottom: 2px solid var(--gold);
+            flex-shrink: 0;
+            z-index: 100;
+        }
+        .pfp { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--gold); margin-right: 12px; }
+        .header h2 { font-size: 16px; color: var(--gold); margin: 0; letter-spacing: 1px; }
+
+        /* AREA CHAT */
+        #chat-flow {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: black;
+            padding-bottom: 90px; /* Jarak agar bubble terakhir tidak tertutup footer */
+        }
+        .bubble { max-width: 85%; padding: 12px 15px; border-radius: 15px; font-size: 14px; line-height: 1.5; }
+        .in { align-self: flex-start; background: #181818; border-left: 3px solid var(--gold); }
+        .out { align-self: flex-end; background: #262626; border-right: 3px solid var(--gold); color: var(--gold); }
+
+        /* FOOTER FIX UNTUK CHROME */
+        .footer {
+            position: fixed;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 75px;
+            background: #0D0D0D;
+            display: flex !important;
+            align-items: center;
+            padding: 0 10px;
+            border-top: 1px solid #333;
+            z-index: 9999;
+            box-sizing: border-box;
+        }
+
+        .input-box {
+            flex: 1;
+            background: #000;
+            border: 1.5px solid var(--gold);
+            padding: 12px 15px;
+            color: #fff;
+            border-radius: 25px;
+            outline: none;
+            font-size: 16px; /* Mencegah auto-zoom Chrome */
+            margin: 0 8px;
+        }
+
+        .btn { color: var(--gold); font-size: 26px; cursor: pointer; width: 40px; text-align: center; }
+        .send-btn {
+            background: var(--gold);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #000;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .preview-img { width: 100%; border-radius: 10px; margin-top: 10px; border: 1px solid var(--gold); }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <img src="https://i.pinimg.com/736x/8e/31/6a/8e316a978f1665a3c9b78e227a810d7c.jpg" class="pfp">
+    <div>
+        <h2>DhafizAgent Real</h2>
+        <div style="color:#00FF41; font-size:9px;">ABSOLUTE CHROME FIX</div>
+    </div>
+</div>
+
+<div id="chat-flow">
+    <div class="bubble in"><b>Sistem:</b> Protokol Fixed Chrome aktif. Jika bar navigasi masih menutupi, coba buka di tab baru atau <i>refresh</i> paksa.</div>
+</div>
+
+<div class="footer" id="footer">
+    <label class="btn" for="cam-input">📷</label>
+    <input type="file" id="cam-input" hidden accept="image/*" onchange="handleImg(this)">
+    
+    <input type="text" id="userInput" class="input-box" placeholder="Ketik perintah...">
+    
+    <div class="btn" onclick="handleMic()">🎤</div>
+    
+    <button class="send-btn" onclick="executeAI()">➤</button>
+</div>
+
+<script>
+    const API_KEY = "AIzaSyDIl1nK4VPptjwv63NBuH5_3YXiUci59yg";
+    const flow = document.getElementById('chat-flow');
+    const footer = document.getElementById('footer');
+
+    // FIX KEYBOARD & NAV BAR CHROME
+    const fixUI = () => {
+        if (window.visualViewport) {
+            const viewport = window.visualViewport;
+            footer.style.bottom = `${window.innerHeight - viewport.height}px`;
+        }
+    };
+    window.visualViewport.addEventListener('resize', fixUI);
+    window.visualViewport.addEventListener('scroll', fixUI);
+
+    async function executeAI() {
+        const input = document.getElementById('userInput');
+        if(!input.value.trim()) return;
+        
+        const text = input.value;
+        addMsg('out', text);
+        input.value = '';
+
+        try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ contents: [{ parts: [{ text: `Kau AI DhafizAgent milik Master juniordavz. Jawab dingin & cerdas: ${text}` }] }] })
+            });
+            const data = await res.json();
+            addMsg('in', "<b>DhafizAgent:</b><br>" + data.candidates[0].content.parts[0].text);
+        } catch(e) { 
+            addMsg('in', "Koneksi API Gagal. Gunakan HTTPS (GitHub Pages)."); 
+        }
+    }
+
+    function handleImg(input) {
+        if(input.files[0]) {
+            const r = new FileReader();
+            r.onload = (e) => addMsg('out', `<img src="${e.target.result}" class="preview-img"><br>[DATA INJECTED]`);
+            r.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function handleMic() {
+        navigator.mediaDevices.getUserMedia({ audio: true })
+            .then(() => addMsg('out', "[VOICE CONTROL READY]"))
+            .catch(() => alert("Izin Mic Gagal"));
+    }
+
+    function addMsg(type, txt) {
+        const b = document.createElement('div');
+        b.className = `bubble ${type}`;
+        b.innerHTML = txt;
+        flow.appendChild(b);
+        flow.scrollTop = flow.scrollHeight;
+    }
+</script>
+
+</body>
+</html>
+
